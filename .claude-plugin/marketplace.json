@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+    "name": "geostudio",
+    "description": "George Matta's Claude Code plugins: a web inspiration library and component builder",
+    "owner": {
+        "name": "George Matta",
+        "url": "https://github.com/geomatta"
+    },
+    "plugins": [
+        {
+            "name": "inspo",
+            "source": "./plugins/inspo",
+            "description": "Collect web inspiration links into a library, rebuild components from them, and reuse them in any project: add, build, find, use, patterns"
+        }
+    ]
+}
