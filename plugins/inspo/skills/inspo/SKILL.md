@@ -1,7 +1,7 @@
 ---
 name: inspo
-description: Use when the user sends a web inspiration link to save (article, demo, site, technique), asks to rebuild a component from the inspo library, asks which saved inspiration or component fits a task, wants to copy a library component into the current project, or asks for patterns across the library. Commands - add, build, find, use, patterns, help.
-argument-hint: "add <url> | build <entry> | find <need> | use <component> | patterns | help"
+description: Use when the user sends a web inspiration link to save (article, demo, site, technique), asks to rebuild a component from the inspo library, asks which saved inspiration or component fits a task, wants to copy a library component into the current project, or asks for patterns across the library. Also use when the user asks which skills or MCP servers fit a project, or wants to document one. Commands - add, build, find, use, patterns, ai, help.
+argument-hint: "add <url> | build <entry> | find <need> | use <component> | patterns | ai list|recommend|add <url|name> | help"
 allowed-tools: Bash(git:*), Bash(node:*), Bash(npx skills:*), Read, Write, Edit, Glob, Grep, WebFetch
 metadata:
   version: "0.1.0"
@@ -34,6 +34,9 @@ Route on the first word of the arguments. Read the reference first, then follow 
 | `find <need>` | Suggest matching entries and components for the current task | none: search `library/index.md`, then each component's `meta.ts` |
 | `use <component>` | Copy a component into the current project and adapt it | `references/use.md`, `references/component-standard.md` |
 | `patterns` | Summarise patterns and themes across the library | none: read `library/index.md` and `taxonomy.md`, group by tag |
+| `ai list` | List the library's AI skills, MCP servers and articles | `references/ai.md` |
+| `ai recommend` | Rank skills and MCP servers that fit the current project and task | `references/ai.md` |
+| `ai add <url or name>` | Document a skill, MCP server or AI article | `references/ai.md` |
 | `help` | List commands with one example each | none: print the table above with one example per row |
 
 No command given: act as `help`. Free-form requests map to the closest command.

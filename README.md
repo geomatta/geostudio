@@ -28,6 +28,9 @@ Run as `/inspo:inspo <command>` or ask in plain words.
 | `find <need>` | Suggest matching entries and components for your task | `find a mobile nav with swipe` |
 | `use <component>` | Copy a component into your project and adapt it to your theme | `use carousels/infinite-carousel` |
 | `patterns` | Summarise patterns and themes across the library | `patterns` |
+| `ai list` | List the library's AI skills, MCP servers and articles | `ai list` |
+| `ai recommend` | Rank skills and MCP servers that fit your project and task | `ai recommend` |
+| `ai add <url or name>` | Document a skill, MCP server or AI article | `ai add emilkowalski/skills` |
 | `help` | List commands with one example each | `help` |
 
 ## Where the library lives
