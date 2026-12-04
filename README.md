@@ -31,6 +31,7 @@ Run as `/inspo:inspo <command>` or ask in plain words.
 | `ai list` | List the library's AI skills, MCP servers and articles | `ai list` |
 | `ai recommend` | Rank skills and MCP servers that fit your project and task | `ai recommend` |
 | `ai add <url or name>` | Document a skill, MCP server or AI article | `ai add emilkowalski/skills` |
+| `slack` | Scan the intake channel for new links and add them (by hand or scheduled) | `slack` |
 | `help` | List commands with one example each | `help` |
 
 ## Where the library lives
