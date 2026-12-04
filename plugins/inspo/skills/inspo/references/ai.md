@@ -1,6 +1,6 @@
 # AI: skills, MCP servers, articles
 
-The library repo holds an `ai/` folder: `ai/skills/<name>.md`, `ai/mcps/<name>.md` and the generated `ai/index.json`. Articles are library entries with area tag `ai`. The field rules live in the library's `ai/README.md`; read it before any write.
+The library repo holds an `ai/` folder: `ai/skills/<name>.md`, `ai/mcps/<name>.md` and the generated `ai/index.json`. Articles are library entries with Field `ai`. The field rules live in the library's `ai/README.md`; read it before any write.
 
 ## `ai list`
 
@@ -23,7 +23,7 @@ Done when each listed item has a reason that names a project signal or the task,
 
 Add one skill, MCP server or article.
 
-1. Article or general link: run the `add` command (`references/add.md`) and give the entry area tag `ai`. Stop.
+1. Article or general link: run the `add` command (`references/add.md`) and give the entry Field `ai`. Stop.
 2. Skill or MCP server: find its source repo (the user's link, the lock file `~/.agents/.skill-lock.json`, or a web search). Read the repo README and the item's own `SKILL.md` or server docs.
 3. Write `ai/skills/<name>.md` or `ai/mcps/<name>.md` in the format of the library's `ai/README.md`. Copy the install command from the README; write `not found` when the source does not state one. Reuse values from `ai/taxonomy.md` before adding new ones.
 4. Run `node scripts/build-ai-index.mjs` in the library. Done when the script prints the new count and the item appears in `ai/index.json`.
