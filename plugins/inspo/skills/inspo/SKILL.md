@@ -4,7 +4,7 @@ description: Use when the user sends a web inspiration link to save (article, de
 argument-hint: "add <url> | build <entry> | find <need> | use <component> | patterns | ai list|recommend|add <url|name> | help"
 allowed-tools: Bash(git:*), Bash(node:*), Bash(npx skills:*), Read, Write, Edit, Glob, Grep, WebFetch
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Inspo
