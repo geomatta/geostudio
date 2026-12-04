@@ -1,10 +1,10 @@
 ---
 name: inspo
-description: Use when the user sends a web inspiration link to save (article, demo, site, technique), asks to rebuild a component from the inspo library, asks which saved inspiration or component fits a task, wants to copy a library component into the current project, or asks for patterns across the library. Also use when the user asks which skills or MCP servers fit a project, or wants to document one. Commands - add, build, find, use, patterns, ai, help.
-argument-hint: "add <url> | build <entry> | find <need> | use <component> | patterns | ai list|recommend|add <url|name> | help"
+description: Use when the user sends a web inspiration link to save (article, demo, site, technique), asks to rebuild a component from the inspo library, asks which saved inspiration or component fits a task, wants to copy a library component into the current project, or asks for patterns across the library. Also use when the user asks which skills or MCP servers fit a project, or wants to document one. Commands - add, build, find, use, patterns, ai, slack, help.
+argument-hint: "add <url> | build <entry> | find <need> | use <component> | patterns | ai list|recommend|add <url|name> | slack | help"
 allowed-tools: Bash(git:*), Bash(node:*), Bash(npx skills:*), Read, Write, Edit, Glob, Grep, WebFetch
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Inspo
@@ -37,6 +37,7 @@ Route on the first word of the arguments. Read the reference first, then follow 
 | `ai list` | List the library's AI skills, MCP servers and articles | `references/ai.md` |
 | `ai recommend` | Rank skills and MCP servers that fit the current project and task | `references/ai.md` |
 | `ai add <url or name>` | Document a skill, MCP server or AI article | `references/ai.md` |
+| `slack` | Scan the intake channel for new links and add them; runs by hand or on a schedule | `references/slack.md` |
 | `help` | List commands with one example each | none: print the table above with one example per row |
 
 No command given: act as `help`. Free-form requests map to the closest command.
@@ -49,4 +50,4 @@ No command given: act as `help`. Free-form requests map to the closest command.
 - Build only reusable website pieces. Games and one-off art pieces stay entries.
 - Credit the source URL and license for every entry and component.
 - Check helper skills (`references/helper-skills.md`) before `build` and `use`.
-- Commit and push only on the user's explicit word.
+- Commit and push only on the user's explicit word. The one exception is an intake run (`references/slack.md`, step 7).
