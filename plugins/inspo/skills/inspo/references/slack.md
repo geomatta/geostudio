@@ -19,6 +19,14 @@ Replies and the DM go out through the bot "Inspo" when a bot token is available 
 The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It reads the token itself: never read, print or log the token or its file, and never put it in a command line, a commit or a message. Without a token, or when the script fails, post with the Slack connector (`slack_send_message`) instead. In the next DM, say that the bot is down and give the error code. For a DM, pass the owner id as `--channel`. Reading channels and threads always uses the connector.
 
 
+## Posting
+
+Replies and the DM go out through the bot "Inspo" when the file `~/.claude/inspo/slack-bot-token` exists:
+
+`pwsh <libraryPath>/scripts/slack-post.ps1 -Channel <id> -Text <text> [-ThreadTs <ts>]`
+
+The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It reads the token itself: never read, print or log the token file. Without the token file, or when the script fails, post with the Slack connector (`slack_send_message`) instead. In the next DM, say that the bot is down and give the error code. For a DM, pass the owner id as `-Channel`.
+
 ## Steps
 
 1. **Lock.** A `slack.lock` younger than 30 minutes means another run is active: log "locked" and stop. Otherwise create it. Remove it on every exit, success or failure.
