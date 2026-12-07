@@ -2,7 +2,7 @@
     "name": "inspo",
     "displayName": "Inspo",
     "description": "Collect web inspiration links into a library, rebuild components from them, and reuse them in any project",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "author": {
         "name": "George Matta",
         "url": "https://github.com/geomatta"

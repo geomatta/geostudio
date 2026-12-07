@@ -6,9 +6,17 @@ Done when: every message since the last run is handled (entry written, skipped w
 
 ## Config
 
-Read `~/.claude/inspo/config.json`: `libraryPath`, `slackChannelId` (the intake channel) and `slackOwnerId` (the library owner's Slack user id, for the DM). Keep these ids out of the library repo. A missing key ends the run: append the reason to `~/.claude/inspo/slack-runs.log` and stop.
+Read `~/.claude/inspo/config.json`: `libraryPath`, `slackChannelId` (the intake channel) and `slackOwnerId` (the library owner's Slack user id, for the DM) and optional `slackBotId` (the bot's Slack user id). Keep these ids out of the library repo. A missing key ends the run: append the reason to `~/.claude/inspo/slack-runs.log` and stop.
 
 Paths used below, all under `~/.claude/inspo/`: `slack-state.json` (`lastTs`, `pending` list of `{url, threadTs, askedAt}`), `slack-runs.log`, `slack-last-run.json`, `slack.lock`.
+
+## Posting
+
+Replies and the DM go out through the bot "Inspo" when the file `~/.claude/inspo/slack-bot-token` exists:
+
+`pwsh <libraryPath>/scripts/slack-post.ps1 -Channel <id> -Text <text> [-ThreadTs <ts>]`
+
+The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It reads the token itself: never read, print or log the token file. Without the token file, or when the script fails, post with the Slack connector (`slack_send_message`) instead. In the next DM, say that the bot is down and give the error code. For a DM, pass the owner id as `-Channel`.
 
 ## Steps
 
@@ -19,15 +27,31 @@ Paths used below, all under `~/.claude/inspo/`: `slack-state.json` (`lastTs`, `p
 5. **Add each new URL** with the steps in `references/add.md`, with these differences for an unattended run:
    - There is no browser. A page that cannot be read as text counts as unclear.
    - Clear link: write the entry and the index line, extract AI items (add step 5), and note any component suggestion as a **build candidate**. Build nothing.
-   - Unclear link: reply in its thread with the numbered questions from `add.md` (each dimension's values with meanings, a recommended pick, "or type your own"). Add it to `pending`.
+   - Unclear link: post ONE message in the link's thread (see Posting). Ask only the dimensions that stay unclear, numbered 1 to 4 in the order Kind, Field, Purpose, Topic. Format: each question is a bold title with a short explanation of what the dimension means (fixed text below), then one line of values in backticks with my pick marked :white_check_mark:. No per-value meaning lines.
+     ```
+     Can't read this link (X blocks it). Quick tags:
+
+     *1 Kind* - what the link is
+     `article` :white_check_mark: · `site` · `demo` · `tool` · other
+     *2 Field* - what area it affects
+     `design` :white_check_mark: · `tech` · `ai` · `content` · other
+     *3 Purpose* - what you can do with it
+     `Look` :white_check_mark: · `Learn` · `Use` · `Rebuild`
+     *4 Topic* - the subject
+     `interaction` :white_check_mark: · `motion` · `layout` · `typography` · other
+
+     :white_check_mark: = my pick. Reply `ok` to accept, or change some: `1 demo, 3 Use`. Or `skip`.
+     ```
+   - Show 3 to 5 values per question (the likeliest, from `taxonomy.md`), at most 5. Purpose shows its labels (Look, Learn, Use, Rebuild). Keep the first line to one short reason.
+   - Add the link to `pending` as `{url, threadTs, askedAt, picks, questions}`. `picks` holds the picked or clear value for all four dimensions. `questions` maps each question number to its dimension.
    - Unreadable link (dead, login wall): skip it and note the reason.
    - Entries never name the poster, the workspace or the employer.
-6. **Answers.** For each pending item whose thread has a reply from a person, finish the entry from that reply (a value outside the taxonomy goes on a `Proposed` line). A pending item older than 7 days with no reply is dropped and noted.
+6. **Answers.** For each pending item whose thread has a reply from a person (ignore replies whose user id is `slackBotId`), finish the entry from that reply. Read it as: `ok` = use `picks` as they are; `<number> <value>` pairs (`1 demo, 3 Use`) = that value for that question, others keep `picks`; `skip` = drop the link. A value outside the taxonomy goes on a `Proposed` line. When a reply is unreadable, ask once more in one short line. A pending item older than 7 days with no reply is dropped and noted.
 7. **Pull request.** When any entry was written: create the branch `intake/<yyyy-mm-dd-hhmm>` from `develop`, run `node scripts/build-ai-index.mjs` if AI items were added, commit ("feat: add <n> links from the intake channel"), push with `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -u origin <branch>`, and open a pull request to `develop` that lists each entry title and URL. Never merge. Switch back to `develop`.
 8. **State.** Set `lastTs` to the newest handled message and save `pending`. Do this only after step 7 succeeded.
 9. **Report.**
    - Always write `slack-last-run.json`: `{at, added, skipped, pending, candidates, pr, error}` (`added`, `skipped` and `pending` are counts; `candidates` is a list of entry slugs; `pr` is a URL or null; `error` is text or null) and append one line to `slack-runs.log`.
-   - When something was added, skipped, asked or dropped, send the owner a DM: count added with the PR link, skipped links with reasons, pending questions, and each build candidate as `/inspo build <slug>`. A run with nothing new sends no DM.
+   - When something was added, skipped, asked or dropped, send the owner a DM (see Posting): count added with the PR link, skipped links with reasons, pending questions, and each build candidate as `/inspo build <slug>`. A run with nothing new sends no DM.
 10. **Failure.** On any error write `slack-last-run.json` with `error`, DM the owner the error (when the DM works), leave `lastTs` and `pending` as they were so the next run retries, and remove the lock.
 
 ## Rules
