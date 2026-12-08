@@ -8,7 +8,7 @@ Done when: every message since the last run is handled (entry written, skipped w
 
 Read `~/.claude/inspo/config.json`: `libraryPath`, `slackChannelId` (the intake channel) and `slackOwnerId` (the library owner's Slack user id, for the DM) and optional `slackBotId` (the bot's Slack user id). Keep these ids out of the library repo. A missing key ends the run: append the reason to `~/.claude/inspo/slack-runs.log` and stop.
 
-Paths used below, all under `~/.claude/inspo/`: `slack-state.json` (`lastTs`, `pending` list of `{url, threadTs, askedAt, picks, questions}`, `seen` map of link to its Slack message ts), `slack-runs.log`, `slack-last-run.json`, `slack.lock`.
+Paths used below, all under `~/.claude/inspo/` for a run by hand, or under `%LOCALAPPDATA%\inspo` when the scheduler prompt says so (an unattended run cannot write under `~/.claude`): `slack-state.json` (`lastTs`, `pending` list of `{url, threadTs, askedAt, picks, questions}`, `seen` map of link to its Slack message ts), `slack-runs.log`, `slack-last-run.json`, `slack.lock`.
 
 ## Posting
 
@@ -16,16 +16,9 @@ Replies and the DM go out through the bot "Inspo" when a bot token is available 
 
 `node <libraryPath>/scripts/slack-post.mjs --channel <id> --text <text> [--thread <ts>]`
 
-The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It reads the token itself: never read, print or log the token or its file, and never put it in a command line, a commit or a message. Without a token, or when the script fails, post with the Slack connector (`slack_send_message`) instead. In the next DM, say that the bot is down and give the error code. For a DM, pass the owner id as `--channel`. Reading channels and threads always uses the connector.
+The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It reads the token itself: never read, print or log the token or its file, and never put it in a command line, a commit or a message. For a DM, pass the owner id as `--channel`; it lands in the Inspo app chat.
 
-
-## Posting
-
-Replies and the DM go out through the bot "Inspo" when the file `~/.claude/inspo/slack-bot-token` exists:
-
-`pwsh <libraryPath>/scripts/slack-post.ps1 -Channel <id> -Text <text> [-ThreadTs <ts>]`
-
-The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It reads the token itself: never read, print or log the token file. Without the token file, or when the script fails, post with the Slack connector (`slack_send_message`) instead. In the next DM, say that the bot is down and give the error code. For a DM, pass the owner id as `-Channel`.
+**Never post with the Slack connector** (`slack_send_message`, drafts, schedule): it posts as the owner's own account, and the owner never wrote those messages. When the script fails, post nothing and put its error code in the report and the DM. Reading channels and threads uses the connector.
 
 ## Steps
 
@@ -37,7 +30,8 @@ The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It rea
    - Record every new URL in `seen` with its message ts.
 5. **Add each new URL** with the steps in `references/add.md`, with these differences for an unattended run:
    - There is no browser. A page that cannot be read as text counts as unclear.
-   - Clear link: write the entry and the index line, extract AI items (add step 5), and note any component suggestion as a **build candidate**. Build nothing.
+   - Clear link: write the entry and the index line, extract AI items (add step 5), and note any component suggestion as a **build candidate**. Build nothing. For a build candidate, also append one line to `library/build-queue.md` (create it with a header when missing): `Title | URL | library/entries/<slug>.md | added <date> | via slack`.
+   - **Added reply.** Right after an entry is written (a clear link, or an unclear one finished from the owner's answer), post ONE reply in that link's Slack thread, as the bot: `:white_check_mark: Added to the library: <title>. It goes live after the next deploy: https://inspo-library-seven.vercel.app/library#<slug>`. The thread is the message that holds the link, so a link that has no thread yet gets its first reply here. Post it once per link: when `seen` already shows an added reply for that message, skip it.
    - Unclear link: post ONE message in the link's thread (see Posting). Ask only the dimensions that stay unclear, numbered 1 to 4 in the order Kind, Field, Purpose, Topic. Format: each question is a bold title with a short explanation of what the dimension means (fixed text below), then one line of values in backticks with my pick marked :white_check_mark:. No per-value meaning lines.
      ```
      Can't read this link (X blocks it). Quick tags:
@@ -59,7 +53,7 @@ The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It rea
    - Suspicious or inappropriate link (phishing or scam signs, malware or a lookalike domain, adult, hateful or illegal content, a login or payment trap): do not log it. Write no entry, no index line, no `pending` item and no `seen` item, and put neither the URL nor its page content in any file, commit, PR, log line or Slack reply. Only the owner DM says it: "1 link skipped: judged suspicious or inappropriate" with the reason in a few words and the Slack message it came from. Do not open the link in a browser. Count it as skipped.
    - Entries never name the poster, the workspace or the employer.
 6. **Answers.** For each pending item whose thread has a reply from a person (ignore replies whose user id is `slackBotId`), finish the entry from that reply. Read it as: `ok` = use `picks` as they are; `<number> <value>` pairs (`1 demo, 3 Use`) = that value for that question, others keep `picks`; `skip` = drop the link. A value outside the taxonomy goes on a `Proposed` line. When a reply is unreadable, ask once more in one short line. A pending item older than 7 days with no reply is dropped and noted.
-7. **Pull request.** When any entry was written: create the branch `intake/<yyyy-mm-dd-hhmm>` from `develop`, run `node scripts/build-ai-index.mjs` if AI items were added, commit ("feat: add <n> links from the intake channel"), push with `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -u origin <branch>`, and open a pull request to `develop` that lists each entry title and URL. Then wait for the checks (`gh pr checks <pr> --watch`). When every check passes (SonarCloud, Vercel) and SonarCloud shows no open issue on the PR (`https://sonarcloud.io/api/issues/search?componentKeys=geomatta_inspo-library&pullRequest=<n>&resolved=false` has `total` 0), merge with `gh pr merge <pr> --squash --delete-branch`. On any failure or open issue, leave the PR open and say so in the DM. Never push or merge to `main`. Switch back to `develop` and pull.
+7. **Pull request.** When the run's prompt says the scheduler script publishes, stage the entries (`git add`), write the commit message and the PR text where the prompt says, and stop: the script commits, pushes, opens the PR and enables auto-merge. Branch from and target the branch the prompt names (`content` once the content-branch flow is live, otherwise `develop`). Otherwise, when any entry was written: create the branch `intake/<yyyy-mm-dd-hhmm>` from `develop`, run `node scripts/build-ai-index.mjs` if AI items were added, commit ("feat: add <n> links from the intake channel"), push with `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -u origin <branch>`, and open a pull request to `develop` that lists each entry title and URL. Then wait for the checks (`gh pr checks <pr> --watch`). When every check passes (SonarCloud, Vercel) and SonarCloud shows no open issue on the PR (`https://sonarcloud.io/api/issues/search?componentKeys=geomatta_inspo-library&pullRequest=<n>&resolved=false` has `total` 0), merge with `gh pr merge <pr> --squash --delete-branch`. On any failure or open issue, leave the PR open and say so in the DM. Never push or merge to `main`. Switch back to `develop` and pull.
 8. **State.** Set `lastTs` to the newest handled message and save `pending`. Do this only after step 7 succeeded.
 9. **Report.**
    - Always write `slack-last-run.json`: `{at, added, skipped, pending, candidates, pr, error}` (`added`, `skipped` and `pending` are counts; `candidates` is a list of entry slugs; `pr` is a URL or null; `error` is text or null) and append one line to `slack-runs.log`.
