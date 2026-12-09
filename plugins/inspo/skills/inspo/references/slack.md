@@ -29,25 +29,25 @@ The script prints `ok <ts>` or a Slack error code and exits 1 on failure. It rea
    - **Duplicate.** Compare each URL without a trailing slash or tracking parameters, against `library/index.md`, the `seen` map in the state file (`url` to message ts) and the other links of this run. A duplicate gets no entry. Reply in the new message's thread (bot, see Posting): "This link was already posted" plus the references that exist: the earlier Slack message (find its ts via `seen`, or by reading the channel history back until the URL appears, then get its link with `node <libraryPath>/scripts/slack-post.mjs --channel <id> --permalink <ts>`), and the library entry (title and `https://github.com/geomatta/inspo-library/blob/develop/library/entries/<slug>.md`). When the first copy is still pending, point to its thread. Count it as skipped ("duplicate").
    - Record every new URL in `seen` with its message ts.
 5. **Add each new URL** with the steps in `references/add.md`, with these differences for an unattended run:
-   - There is no browser. A page that cannot be read as text counts as unclear.
+   - Read the page with WebFetch. When that fails, open it with the Chrome DevTools tools (`new_page`, `navigate_page`, `take_snapshot`; read text only, close the page after). Never open a link you judge suspicious. A page that stays unreadable in both (login wall, dead, blocked) counts as unclear. When the Chrome tools are not available, skip this fallback.
    - Clear link: write the entry and the index line, extract AI items (add step 5), and note any component suggestion as a **build candidate**. Build nothing. For a build candidate, also append one line to `library/build-queue.md` (create it with a header when missing): `Title | URL | library/entries/<slug>.md | added <date> | via slack`.
-   - **Added reply.** Reply "Added" only when the entry is live on production (merged to `main` and deployed), never when the entry is only written. Do not post it in the run. Record each added link (slug, title, ts of the Slack message that holds the link) and let the scheduler script reply in that thread, as the bot, once the slug is an `id` in `<site>/search-index.json`: `:white_check_mark: Added to the library and live: <title>. <site>/library#<slug>`. Outside the scheduler, post it yourself only after you have checked that index. Post it once per link.
-   - Unclear link: post ONE message in the link's thread (see Posting). Ask only the dimensions that stay unclear, numbered 1 to 4 in the order Kind, Field, Purpose, Topic. Format: each question is a bold title with a short explanation of what the dimension means (fixed text below), then one line of values in backticks with my pick marked :white_check_mark:. No per-value meaning lines.
+   - **Added reply.** Reply "Added" only when the entry is live on production (merged to `main` and deployed), never when the entry is only written. Do not post it in the run. Record each added link (slug, title, ts of the Slack message that holds the link) and let the scheduler script reply in that thread, as the bot, once the slug is an `id` in `<site>/search-index.json`: `:white_check_mark: Added to the library and live: <title>. <site>/library/<slug>`. Outside the scheduler, post it yourself only after you have checked that index. Post it once per link.
+   - Unclear link: post ONE message in the link's thread (see Posting). Ask only the dimensions that stay unclear, numbered 1 to 4 in the order Type, Category, I want to, Tags. The entry files keep the keys Kind, Field, Purpose and Topic; only the names shown to people changed. Format: each question is a bold title with a short explanation of what the dimension means (fixed text below), then one line of values in backticks with my pick marked :white_check_mark:. No per-value meaning lines.
      ```
      Can't read this link (X blocks it). Quick tags:
 
-     *1 Kind* - what the link is
+     *1 Type* - what the link is
      `article` :white_check_mark: · `site` · `demo` · `tool` · other
-     *2 Field* - what area it affects
+     *2 Category* - what area it covers
      `design` :white_check_mark: · `tech` · `ai` · `content` · other
-     *3 Purpose* - what you can do with it
+     *3 I want to* - what you can do with it
      `Look` :white_check_mark: · `Learn` · `Use` · `Rebuild`
-     *4 Topic* - the subject
+     *4 Tags* - what it is about
      `interaction` :white_check_mark: · `motion` · `layout` · `typography` · other
 
      :white_check_mark: = my pick. Reply `ok` to accept, or change some: `1 demo, 3 Use`. Or `skip`.
      ```
-   - Show 3 to 5 values per question (the likeliest, from `taxonomy.md`), at most 5. Purpose shows its labels (Look, Learn, Use, Rebuild). Keep the first line to one short reason.
+   - Show 3 to 5 values per question (the likeliest, from `taxonomy.md`), at most 5. "I want to" shows its labels (Look, Learn, Use, Rebuild). Keep the first line to one short reason.
    - Add the link to `pending` as `{url, threadTs, askedAt, picks, questions}`. `picks` holds the picked or clear value for all four dimensions. `questions` maps each question number to its dimension.
    - Unreadable link (dead, login wall): skip it and note the reason.
    - Suspicious or inappropriate link (phishing or scam signs, malware or a lookalike domain, adult, hateful or illegal content, a login or payment trap): do not log it. Write no entry, no index line, no `pending` item and no `seen` item, and put neither the URL nor its page content in any file, commit, PR, log line or Slack reply. Only the owner DM says it: "1 link skipped: judged suspicious or inappropriate" with the reason in a few words and the Slack message it came from. Do not open the link in a browser. Count it as skipped.
